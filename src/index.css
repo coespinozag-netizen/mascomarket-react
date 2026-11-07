@@ -1,0 +1,90 @@
+body {
+  background-color: #f0f2f5;
+}
+
+.brand-name {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+}
+.text-masco {
+  color: #f26522;
+}
+.text-market {
+  color: #008080;
+}
+.bg-market {
+  background-color: #008080 !important;
+}
+
+.btn-masco {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #f26522;
+  --bs-btn-border-color: #f26522;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #d9541a;
+  --bs-btn-hover-border-color: #d9541a;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #c04a17;
+  --bs-btn-active-border-color: #c04a17;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #f4a37c;
+  --bs-btn-disabled-border-color: #f4a37c;
+}
+.btn-outline-market {
+  --bs-btn-color: #008080;
+  --bs-btn-border-color: #008080;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #008080;
+  --bs-btn-hover-border-color: #008080;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #006666;
+  --bs-btn-active-border-color: #006666;
+}
+
+.navbar .nav-link.active {
+  color: #f26522;
+}
+
+.producto-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.producto-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+.producto-card .card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+
+.footer {
+  background-color: #006666;
+  color: #e6f2f2;
+}
+.footer a {
+  color: #ffd2bd;
+  text-decoration: none;
+}
+
+.hero {
+  background: linear-gradient(135deg, #006666 0%, #008080 50%, #5aa646 100%);
+}
+.hero-logo {
+  width: 220px;
+  max-width: 60%;
+  border: 6px solid #fff;
+}
+
+.categoria-card {
+  transition: transform 0.2s ease;
+}
+.categoria-card:hover {
+  transform: translateY(-4px);
+}
+
+.aviso-flotante {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1080;
+}
