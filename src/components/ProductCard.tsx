@@ -11,12 +11,12 @@ export default function ProductCard({ producto, onAgregar }: ProductCardProps) {
   const sinStock = producto.stock <= 0;
 
   return (
-    <div className="card h-100 shadow-sm producto-card">
-      <img src={producto.imagen} className="card-img-top" alt={producto.nombre} />
+    <article className="card h-100 shadow-sm producto-card">
+      <img src={producto.imagen} className="card-img-top" alt={producto.nombre} loading="lazy" />
 
       <div className="card-body d-flex flex-column">
         <span className="badge bg-market align-self-start mb-2">{capitalizar(producto.categoria)}</span>
-        <h5 className="card-title">{producto.nombre}</h5>
+        <h3 className="card-title h5">{producto.nombre}</h3>
         <p className="fs-5 fw-bold text-masco mb-1">{formatearPrecio(producto.precio)}</p>
         <p className={`small mb-3 ${sinStock ? 'text-danger fw-semibold' : 'text-muted'}`}>
           {sinStock ? 'Sin stock' : `Stock disponible: ${producto.stock}`}
@@ -36,6 +36,6 @@ export default function ProductCard({ producto, onAgregar }: ProductCardProps) {
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
