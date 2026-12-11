@@ -1,17 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import PaginaLogin from './PaginaLogin';
-import { respuestaFalsa } from '../test/datos';
-
-const EMPLEADO = { id: 1, nombre: 'Empleado Demo', email: 'empleado@mascomarket.cl', password: 'admin', rol: 'empleado' };
+import { CLIENTE, EMPLEADO, simularApi } from '../test/datos';
 
 describe('PaginaLogin', () => {
   let onIngresar: jasmine.Spy;
-  let fetchEspia: jasmine.Spy;
 
-  beforeEach(() => {
-    onIngresar = jasmine.createSpy('onIngresar');
-    fetchEspia = spyOn(window, 'fetch');   // MOCK de la API
+  function renderizar() {
     render(
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
@@ -21,50 +16,78 @@ describe('PaginaLogin', () => {
         </Routes>
       </MemoryRouter>,
     );
-  });
-
-  function escribir(etiqueta: string, valor: string) {
-    fireEvent.change(screen.getAllByLabelText(etiqueta)[0], { target: { value: valor } });
   }
 
-  it('valida los campos antes de llamar a la API', () => {
+  const escribir = (selector: string, valor: string) =>
+    fireEvent.change(document.querySelector(selector) as HTMLInputElement, { target: { value: valor } });
+
+  beforeEach(() => {
+    localStorage.clear();
+    onIngresar = jasmine.createSpy('onIngresar');
+  });
+
+  it('valida los campos antes de llamar a la API y usa autocompletar', () => {
+    const fetchEspia = simularApi({});
+    renderizar();
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
     expect(screen.getByText('El correo es obligatorio')).toBeTruthy();
     expect(screen.getByText('La contraseña es obligatoria')).toBeTruthy();
     expect(fetchEspia).not.toHaveBeenCalled();
+    expect(document.querySelector('#login-password')?.getAttribute('autocomplete')).toBe('current-password');
   });
 
-  it('muestra un error con contraseña incorrecta', async () => {
-    fetchEspia.and.resolveTo(respuestaFalsa([EMPLEADO]));
-    escribir('Correo electrónico', 'empleado@mascomarket.cl');
-    fireEvent.change(screen.getByLabelText('Contraseña', { selector: '#login-password' }), { target: { value: 'mala' } });
+  it('muestra el mensaje del backend con credenciales inválidas (401)', async () => {
+    simularApi({ 'POST /api/auth/login': [401, { status: 401, message: 'Credenciales inválidas' }] });
+    renderizar();
+    escribir('#login-email', 'empleado@mascomarket.cl');
+    escribir('#login-password', 'mala');
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
-    expect(await screen.findByText('Correo o contraseña incorrectos')).toBeTruthy();
+    expect(await screen.findByText('Credenciales inválidas')).toBeTruthy();
     expect(onIngresar).not.toHaveBeenCalled();
   });
 
-  it('un empleado con datos correctos entra y es redirigido a /admin', async () => {
-    fetchEspia.and.resolveTo(respuestaFalsa([EMPLEADO]));
-    escribir('Correo electrónico', 'empleado@mascomarket.cl');
-    fireEvent.change(screen.getByLabelText('Contraseña', { selector: '#login-password' }), { target: { value: 'admin' } });
+  it('un EMPLEADO con datos correctos entra, se guarda su token y va a /admin', async () => {
+    simularApi({ 'POST /api/auth/login': { token: 'jwt-empleado', usuario: EMPLEADO } });
+    renderizar();
+    escribir('#login-email', 'empleado@mascomarket.cl');
+    escribir('#login-password', 'Empleado123');
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
     expect(await screen.findByText('Página admin')).toBeTruthy();
-    expect(onIngresar).toHaveBeenCalledWith(jasmine.objectContaining({ nombre: 'Empleado Demo', rol: 'empleado' }));
+    expect(onIngresar).toHaveBeenCalledWith(EMPLEADO);
+    expect(localStorage.getItem('mascomarket-token')).toBe('jwt-empleado');
   });
 
-  it('el registro valida y crea un cliente que va a /productos', async () => {
+  it('el registro exige contraseña segura y confirmación igual', () => {
+    simularApi({});
+    renderizar();
+    escribir('#reg-password', 'abc');
+    escribir('#reg-confirmacion', 'xyz');
     fireEvent.click(screen.getByRole('button', { name: 'Registrarse' }));
-    expect(screen.getByText('La contraseña debe tener al menos 6 caracteres')).toBeTruthy();
+    expect(screen.getByText('Usa entre 8 y 72 caracteres, con letras y números')).toBeTruthy();
+    expect(screen.getByText('Las contraseñas no coinciden')).toBeTruthy();
+  });
 
-    fetchEspia.and.returnValues(
-      Promise.resolve(respuestaFalsa([])),
-      Promise.resolve(respuestaFalsa({ id: 3, nombre: 'Ana Pérez', email: 'ana@correo.cl', password: '123456', rol: 'cliente' }, 201)),
-    );
-    fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Ana Pérez' } });
-    fireEvent.change(screen.getByLabelText('Correo electrónico', { selector: '#reg-email' }), { target: { value: 'ana@correo.cl' } });
-    fireEvent.change(screen.getByLabelText('Contraseña', { selector: '#reg-password' }), { target: { value: '123456' } });
+  it('el registro crea un CLIENTE que va a /productos', async () => {
+    const fetchEspia = simularApi({ 'POST /api/auth/register': [201, { token: 'jwt-cliente', usuario: CLIENTE }] });
+    renderizar();
+    escribir('#reg-nombre', 'Cliente Demo');
+    escribir('#reg-email', 'cliente@mascomarket.cl');
+    escribir('#reg-password', 'Cliente123');
+    escribir('#reg-confirmacion', 'Cliente123');
     fireEvent.click(screen.getByRole('button', { name: 'Registrarse' }));
     expect(await screen.findByText('Página productos')).toBeTruthy();
-    expect(onIngresar).toHaveBeenCalledWith(jasmine.objectContaining({ nombre: 'Ana Pérez', rol: 'cliente' }));
+    expect(onIngresar).toHaveBeenCalledWith(CLIENTE);
+    expect(JSON.parse(fetchEspia.calls.mostRecent().args[1].body).rol).toBeUndefined();
+  });
+
+  it('muestra el error 409 si el correo ya está registrado', async () => {
+    simularApi({ 'POST /api/auth/register': [409, { status: 409, message: 'El email ya está registrado' }] });
+    renderizar();
+    escribir('#reg-nombre', 'Otra Persona');
+    escribir('#reg-email', 'cliente@mascomarket.cl');
+    escribir('#reg-password', 'Cliente123');
+    escribir('#reg-confirmacion', 'Cliente123');
+    fireEvent.click(screen.getByRole('button', { name: 'Registrarse' }));
+    expect(await screen.findByText('El email ya está registrado')).toBeTruthy();
   });
 });

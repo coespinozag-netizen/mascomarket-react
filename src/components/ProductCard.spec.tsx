@@ -3,7 +3,6 @@ import { MemoryRouter } from 'react-router';
 import ProductCard from './ProductCard';
 import { CORREA, PERRO } from '../test/datos';
 
-// ProductCard usa <Link>, por eso se envuelve en MemoryRouter (un router "de mentira" para pruebas)
 function renderizar(producto = PERRO, onAgregar = jasmine.createSpy('onAgregar')) {
   render(
     <MemoryRouter>

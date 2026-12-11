@@ -1,28 +1,45 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import SoloEmpleados from './SoloEmpleados';
+import RequiereSesion from './RequiereSesion';
+import { CLIENTE, EMPLEADO } from '../test/datos';
+import type { UsuarioSesion } from '../types/Usuario';
 
-describe('SoloEmpleados (ruta protegida)', () => {
-  it('bloquea el contenido si no hay sesión o el usuario es cliente', () => {
-    render(
-      <MemoryRouter>
-        <SoloEmpleados usuario={{ id: 2, nombre: 'Cliente', email: 'c@c.cl', rol: 'cliente' }}>
-          <p>Contenido secreto</p>
-        </SoloEmpleados>
-      </MemoryRouter>,
-    );
-    expect(screen.queryByText('Contenido secreto')).toBeNull();
+function conGuardia(Guardia: typeof SoloEmpleados, usuario: UsuarioSesion | null, verificando = false) {
+  render(
+    <MemoryRouter>
+      <Guardia usuario={usuario} verificando={verificando}>
+        <p>Contenido protegido</p>
+      </Guardia>
+    </MemoryRouter>,
+  );
+}
+
+describe('Rutas protegidas por rol (SoloEmpleados) y por sesión (RequiereSesion)', () => {
+  it('SoloEmpleados bloquea a un CLIENTE y a un visitante', () => {
+    conGuardia(SoloEmpleados, CLIENTE);
+    expect(screen.queryByText('Contenido protegido')).toBeNull();
     expect(screen.getByText(/solo para empleados/)).toBeTruthy();
   });
 
-  it('muestra el contenido (children) si el usuario es empleado', () => {
-    render(
-      <MemoryRouter>
-        <SoloEmpleados usuario={{ id: 1, nombre: 'Empleado', email: 'e@e.cl', rol: 'empleado' }}>
-          <p>Contenido secreto</p>
-        </SoloEmpleados>
-      </MemoryRouter>,
-    );
-    expect(screen.getByText('Contenido secreto')).toBeTruthy();
+  it('SoloEmpleados muestra el contenido (children) a un EMPLEADO', () => {
+    conGuardia(SoloEmpleados, EMPLEADO);
+    expect(screen.getByText('Contenido protegido')).toBeTruthy();
+  });
+
+  it('mientras se verifica el token guardado no muestra ni el contenido ni el bloqueo', () => {
+    conGuardia(SoloEmpleados, null, true);
+    expect(screen.getByText('Verificando sesión...')).toBeTruthy();
+    expect(screen.queryByText(/solo para empleados/)).toBeNull();
+  });
+
+  it('RequiereSesion pide iniciar sesión a un visitante y deja pasar a cualquier rol', () => {
+    conGuardia(RequiereSesion, null);
+    expect(screen.getByText(/debes iniciar sesión/)).toBeTruthy();
+  });
+
+  it('RequiereSesion deja pasar a un CLIENTE', () => {
+    conGuardia(RequiereSesion, CLIENTE);
+    expect(screen.getByText('Contenido protegido')).toBeTruthy();
   });
 });

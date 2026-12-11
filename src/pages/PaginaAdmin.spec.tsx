@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import PaginaAdmin from './PaginaAdmin';
-import { PERRO, PRODUCTOS } from '../test/datos';
+import { ORDEN, PERRO, PRODUCTOS, simularApi } from '../test/datos';
 
 describe('PaginaAdmin', () => {
   let onEliminar: jasmine.Spy;
@@ -16,7 +16,7 @@ describe('PaginaAdmin', () => {
   });
 
   it('lista todos los productos en la tabla con su enlace de edición', () => {
-    expect(screen.getAllByRole('row').length).toBe(4); // encabezado + 3 productos
+    expect(screen.getAllByRole('row').length).toBe(4);
     expect(screen.getAllByRole('link', { name: 'Editar' })[0].getAttribute('href')).toBe('/admin/editar/1');
   });
 
@@ -31,5 +31,20 @@ describe('PaginaAdmin', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
     expect(onEliminar).toHaveBeenCalledOnceWith(PERRO.id);
     expect(await screen.findByText(`Se eliminó "${PERRO.nombre}"`)).toBeTruthy();
+  });
+
+  it('si el backend rechaza la eliminación (409), muestra su mensaje', async () => {
+    spyOn(window, 'confirm').and.returnValue(true);
+    onEliminar.and.rejectWith(new Error('Este producto tiene ventas registradas; deja su stock en 0 en vez de eliminarlo'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+    expect(await screen.findByText(/tiene ventas registradas/)).toBeTruthy();
+  });
+
+  it('la pestaña Ventas carga las órdenes desde la API (estado de pestaña con useState)', async () => {
+    simularApi({ 'GET /api/ordenes': [ORDEN] });
+    fireEvent.click(screen.getByRole('tab', { name: 'Ventas' }));
+    expect(screen.getByRole('tab', { name: 'Ventas' }).getAttribute('aria-selected')).toBe('true');
+    expect(await screen.findByText('Cliente Demo')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '+ Nuevo producto' })).toBeNull();
   });
 });

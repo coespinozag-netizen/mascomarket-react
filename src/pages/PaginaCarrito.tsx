@@ -26,9 +26,9 @@ export default function PaginaCarrito({ items, onCambiarCantidad, onQuitar, onVa
       <h2 className="mb-4">Tu carrito de compras</h2>
 
       <div className="row g-4">
-        {/* Lista de productos: 8 columnas en escritorio, todo el ancho en celular */}
+        
         <div className="col-12 col-lg-8">
-          {/* table-responsive: en celular la tabla se puede desplazar hacia el lado */}
+          
           <div className="table-responsive">
             <table className="table align-middle bg-white shadow-sm">
               <thead className="table-light">
@@ -93,7 +93,6 @@ export default function PaginaCarrito({ items, onCambiarCantidad, onQuitar, onVa
           </button>
         </div>
 
-        {/* Resumen */}
         <div className="col-12 col-lg-4">
           <div className="card shadow-sm">
             <div className="card-body">

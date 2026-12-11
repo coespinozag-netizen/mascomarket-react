@@ -3,7 +3,6 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import PaginaDetalle from './PaginaDetalle';
 import { CORREA, PERRO, PRODUCTOS } from '../test/datos';
 
-// La página lee el :id de la URL, por eso se monta dentro de <Routes> con la ruta real
 function renderizar(url: string, onAgregar = jasmine.createSpy('onAgregar'), cargando = false) {
   render(
     <MemoryRouter initialEntries={[url]}>
@@ -31,7 +30,7 @@ describe('PaginaDetalle', () => {
   });
 
   it('la cantidad no puede superar el stock ni ser menor a 1', () => {
-    renderizar('/producto/1'); // stock 10
+    renderizar('/producto/1');
     const input = screen.getByLabelText('Cantidad:') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '50' } });
     expect(input.value).toBe('10');

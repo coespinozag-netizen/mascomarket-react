@@ -16,7 +16,7 @@ describe('utils/carrito', () => {
   });
 
   it('nunca supera el stock disponible', () => {
-    const resultado = agregarAlCarrito([{ producto: GATO, cantidad: 2 }], GATO, 10); // stock 3
+    const resultado = agregarAlCarrito([{ producto: GATO, cantidad: 2 }], GATO, 10);
     expect(resultado[0].cantidad).toBe(3);
   });
 
@@ -42,7 +42,6 @@ describe('utils/carrito', () => {
   });
 
   it('calcularTotal y contarUnidades suman correctamente', () => {
-    // 2 x 42.990 + 1 x 9.990 = 95.970
     expect(calcularTotal(CARRITO)).toBe(95970);
     expect(contarUnidades(CARRITO)).toBe(3);
     expect(calcularTotal([])).toBe(0);

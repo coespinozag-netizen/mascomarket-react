@@ -39,7 +39,7 @@ describe('PaginaCarrito', () => {
   });
 
   it('el botón + se deshabilita al llegar al stock', () => {
-    renderizar([{ producto: GATO, cantidad: 3 }]); // stock 3
+    renderizar([{ producto: GATO, cantidad: 3 }]);
     expect((screen.getByRole('button', { name: `Sumar ${GATO.nombre}` }) as HTMLButtonElement).disabled).toBeTrue();
   });
 

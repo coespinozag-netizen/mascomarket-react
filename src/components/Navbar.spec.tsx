@@ -2,9 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import Navbar from './Navbar';
 import type { UsuarioSesion } from '../types/Usuario';
-
-const EMPLEADO: UsuarioSesion = { id: 1, nombre: 'Empleado Demo', email: 'empleado@mascomarket.cl', rol: 'empleado' };
-const CLIENTE: UsuarioSesion = { id: 2, nombre: 'Cliente Demo', email: 'cliente@mascomarket.cl', rol: 'cliente' };
+import { CLIENTE, EMPLEADO } from '../test/datos';
 
 function renderizar(usuario: UsuarioSesion | null, cantidad = 0, onCerrarSesion = jasmine.createSpy('onCerrarSesion')) {
   render(
@@ -21,19 +19,21 @@ describe('Navbar', () => {
     expect(screen.getByTestId('contador-carrito').textContent).toBe('5');
   });
 
-  it('sin sesión muestra "Ingresar / Registro" y oculta "Panel Admin"', () => {
+  it('sin sesión muestra "Ingresar / Registro" y oculta Mis compras y Panel Admin', () => {
     renderizar(null);
     expect(screen.getByText('Ingresar / Registro')).toBeTruthy();
+    expect(screen.queryByText('Mis compras')).toBeNull();
     expect(screen.queryByText('Panel Admin')).toBeNull();
   });
 
-  it('un cliente ve su nombre pero NO el panel de administración', () => {
+  it('un CLIENTE ve su nombre y Mis compras, pero NO el panel de administración', () => {
     renderizar(CLIENTE);
     expect(screen.getByText('Hola, Cliente Demo')).toBeTruthy();
+    expect(screen.getByText('Mis compras')).toBeTruthy();
     expect(screen.queryByText('Panel Admin')).toBeNull();
   });
 
-  it('un empleado ve "Panel Admin" y puede cerrar sesión', () => {
+  it('un EMPLEADO ve "Panel Admin" y puede cerrar sesión', () => {
     const onCerrarSesion = renderizar(EMPLEADO);
     expect(screen.getByText('Panel Admin')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import PaginaFormularioProducto from './PaginaFormularioProducto';
-import { PERRO, PRODUCTOS } from '../test/datos';
+import { CATEGORIAS, PERRO, PRODUCTOS } from '../test/datos';
 
 describe('PaginaFormularioProducto', () => {
   let onCrear: jasmine.Spy;
@@ -10,7 +10,7 @@ describe('PaginaFormularioProducto', () => {
   function renderizar(url: string, cargando = false) {
     onCrear = jasmine.createSpy('onCrear').and.resolveTo();
     onActualizar = jasmine.createSpy('onActualizar').and.resolveTo();
-    const pagina = <PaginaFormularioProducto productos={PRODUCTOS} cargando={cargando} onCrear={onCrear} onActualizar={onActualizar} />;
+    const pagina = <PaginaFormularioProducto productos={PRODUCTOS} categorias={CATEGORIAS} cargando={cargando} onCrear={onCrear} onActualizar={onActualizar} />;
     render(
       <MemoryRouter initialEntries={[url]}>
         <Routes>
@@ -33,7 +33,7 @@ describe('PaginaFormularioProducto', () => {
     expect((screen.getByLabelText('Nombre del producto') as HTMLInputElement).value).toBe(PERRO.nombre);
     fireEvent.change(screen.getByLabelText('Precio ($)'), { target: { value: '39990' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    // Después de guardar, vuelve al listado (useNavigate)
+
     expect(await screen.findByText('Listado admin')).toBeTruthy();
     expect(onActualizar).toHaveBeenCalledWith(1, jasmine.objectContaining({ precio: 39990 }));
     expect(onCrear).not.toHaveBeenCalled();
@@ -43,9 +43,10 @@ describe('PaginaFormularioProducto', () => {
     renderizar('/admin/nuevo');
     const escribir = (campo: string, valor: string) => fireEvent.change(screen.getByLabelText(campo), { target: { value: valor } });
     escribir('Nombre del producto', 'Cama para Perro');
+    fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: 'perros' } });
     escribir('Precio ($)', '19990');
     escribir('Stock', '8');
-    escribir('URL de la imagen', '/img/cama.jpg');
+    escribir('URL de la imagen', '/img/productos/cama-perro.svg');
     escribir('Descripción', 'Cama acolchada y lavable.');
     fireEvent.click(screen.getByRole('button', { name: 'Crear producto' }));
     expect(await screen.findByText('Listado admin')).toBeTruthy();
