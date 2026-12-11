@@ -1,11 +1,13 @@
-export type Categoria = 'perros' | 'gatos' | 'accesorios';
-
-export const CATEGORIAS: Categoria[] = ['perros', 'gatos', 'accesorios'];
+export interface Categoria {
+  id: number;
+  nombre: string;
+  icono: string;
+}
 
 export interface Producto {
   id: number;
   nombre: string;
-  categoria: Categoria;
+  categoria: string;
   precio: number;
   stock: number;
   imagen: string;

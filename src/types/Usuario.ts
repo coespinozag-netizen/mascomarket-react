@@ -1,13 +1,13 @@
-export type Rol = 'cliente' | 'empleado';
+export type Rol = 'EMPLEADO' | 'CLIENTE';
 
-export interface Usuario {
+export interface UsuarioSesion {
   id: number;
   nombre: string;
   email: string;
-  password: string;
   rol: Rol;
 }
 
-export type NuevoUsuario = Omit<Usuario, 'id'>;
-
-export type UsuarioSesion = Omit<Usuario, 'password'>;
+export interface RespuestaAuth {
+  token: string;
+  usuario: UsuarioSesion;
+}
