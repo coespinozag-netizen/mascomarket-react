@@ -9,26 +9,17 @@ interface NavbarProps {
 }
 
 export default function Navbar({ cantidadCarrito, usuario, onCerrarSesion }: NavbarProps) {
-  // Estado propio del Navbar: si el menú está abierto o cerrado (solo se nota en celulares)
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   const cerrarMenu = () => setMenuAbierto(false);
 
-
-  const claseEnlace = ({ isActive }: { isActive: boolean }) =>
-    'nav-link' + (isActive ? ' active fw-semibold' : '');
+  const claseEnlace = ({ isActive }: { isActive: boolean }) => 'nav-link' + (isActive ? ' active fw-semibold' : '');
 
   return (
-    <nav className="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+    <nav className="navbar navbar-expand-lg bg-white shadow-sm sticky-top" aria-label="Navegación principal">
       <div className="container">
         <Link to="/" className="navbar-brand d-flex align-items-center gap-2" onClick={cerrarMenu}>
-          <img
-            src="/img/logo-mascomarket.jpg"
-            alt="Logo MascoMarket"
-            width={48}
-            height={48}
-            className="rounded-circle"
-          />
+          <img src="/img/logo-mascomarket.jpg" alt="Logo MascoMarket" width={48} height={48} className="rounded-circle" />
           <span className="brand-name fs-3">
             <span className="text-masco">Masco</span>
             <span className="text-market">Market</span>
@@ -40,29 +31,29 @@ export default function Navbar({ cantidadCarrito, usuario, onCerrarSesion }: Nav
           type="button"
           aria-label="Abrir menú"
           aria-expanded={menuAbierto}
+          aria-controls="menu-principal"
           onClick={() => setMenuAbierto(!menuAbierto)}
         >
           <span className="navbar-toggler-icon"></span>
         </button>
-        
-        <div className={`collapse navbar-collapse ${menuAbierto ? 'show' : ''}`} data-testid="menu">
+
+        <div id="menu-principal" className={`collapse navbar-collapse ${menuAbierto ? 'show' : ''}`} data-testid="menu">
           <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
             <li className="nav-item">
-              <NavLink to="/" end className={claseEnlace} onClick={cerrarMenu}>
-                Inicio
-              </NavLink>
+              <NavLink to="/" end className={claseEnlace} onClick={cerrarMenu}>Inicio</NavLink>
             </li>
             <li className="nav-item">
-              <NavLink to="/productos" className={claseEnlace} onClick={cerrarMenu}>
-                Productos
-              </NavLink>
+              <NavLink to="/productos" className={claseEnlace} onClick={cerrarMenu}>Productos</NavLink>
             </li>
 
-            {usuario?.rol === 'empleado' && (
+            {usuario && (
               <li className="nav-item">
-                <NavLink to="/admin" className={claseEnlace} onClick={cerrarMenu}>
-                  Panel Admin
-                </NavLink>
+                <NavLink to="/mis-compras" className={claseEnlace} onClick={cerrarMenu}>Mis compras</NavLink>
+              </li>
+            )}
+            {usuario?.rol === 'EMPLEADO' && (
+              <li className="nav-item">
+                <NavLink to="/admin" className={claseEnlace} onClick={cerrarMenu}>Panel Admin</NavLink>
               </li>
             )}
 
@@ -86,9 +77,7 @@ export default function Navbar({ cantidadCarrito, usuario, onCerrarSesion }: Nav
               </>
             ) : (
               <li className="nav-item">
-                <NavLink to="/login" className={claseEnlace} onClick={cerrarMenu}>
-                  Ingresar / Registro
-                </NavLink>
+                <NavLink to="/login" className={claseEnlace} onClick={cerrarMenu}>Ingresar / Registro</NavLink>
               </li>
             )}
 
